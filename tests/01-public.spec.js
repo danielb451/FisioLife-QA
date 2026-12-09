@@ -1,0 +1,5 @@
+const {test,expect}=require('@playwright/test');
+test('CP-001 @public - Formulario de acceso visible',async({page})=>{await page.goto('/login');await expect(page.getByLabel('Correo electrónico')).toBeVisible();await expect(page.getByLabel('Contraseña')).toHaveAttribute('type','password');await expect(page.getByRole('button',{name:/Iniciar sesión/})).toBeEnabled();});
+test('CP-002 @public - Campos de acceso obligatorios',async({page})=>{await page.goto('/login');await expect(page.getByLabel('Correo electrónico')).toHaveJSProperty('required',true);await expect(page.getByLabel('Contraseña')).toHaveJSProperty('required',true);await page.getByRole('button',{name:/Iniciar sesión/}).click();await expect(page).toHaveURL(/\/login/);});
+const routes=['dashboard','pacientes','citas','fisioterapeutas','tratamientos','evoluciones','especialidades','asistente-ia','consultas-pacientes'];
+for(const [i,route] of routes.entries())test(`CP-${String(i+3).padStart(3,'0')} @public - Acceso anónimo bloqueado: ${route}`,async({page})=>{await page.goto('/'+route);await expect(page).toHaveURL(/\/login(?:[?#].*)?$/);await expect(page.getByLabel('Contraseña')).toBeVisible();});

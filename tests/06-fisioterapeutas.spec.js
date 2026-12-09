@@ -1,0 +1,7 @@
+const {test,expect}=require('@playwright/test');const u=require('../helpers/ui');
+test.beforeEach(async({page})=>u.login(page));
+test('CP-038 @read - Campos obligatorios de profesional',async({page})=>{await u.open(page,'/fisioterapeutas','Fisioterapeutas');await u.btn(page,'Guardar fisioterapeuta').click();await expect(u.error(page)).toContainText(/nombre, apellido y especialidad son obligatorios/i);});
+test('CP-039 @write - Registrar profesional vinculado a especialidad',async({page})=>{const {id,esp}=await u.physio(page);await page.reload();await u.filter(page,id);await expect(u.row(page,id)).toContainText(esp);});
+test('CP-040 @write - Cambiar horario del profesional',async({page})=>{const {id}=await u.physio(page);await u.row(page,id).getByRole('button',{name:'Editar'}).click();await u.fill(page,{horario_atencion:'Martes 09:00 - 17:00'});await u.save(page,'Actualizar fisioterapeuta');await expect(u.row(page,id)).toContainText('Martes 09:00 - 17:00');});
+test('CP-041 @write - Filtrar profesionales por estado laboral',async({page})=>{const {id}=await u.physio(page);await u.filter(page,id);await page.locator('.filters select[name="filtroEstado"]').selectOption('Activo');await expect(u.row(page,id)).toBeVisible();await page.locator('.filters select[name="filtroEstado"]').selectOption('Vacaciones');await expect(u.row(page,id)).toHaveCount(0);});
+test('CP-042 @write - Eliminar profesional ficticio sin citas',async({page})=>{const {id}=await u.physio(page);await u.remove(page,u.row(page,id));});

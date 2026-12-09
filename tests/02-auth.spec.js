@@ -1,0 +1,7 @@
+const {test,expect}=require('@playwright/test');const u=require('../helpers/ui');
+test.beforeEach(()=>u.requireQA());
+test('CP-012 @read - Credenciales inválidas rechazadas',async({page})=>{await page.goto('/login');await page.getByLabel('Correo electrónico').fill(`${u.mark()}@example.invalid`);await page.getByLabel('Contraseña').fill('ClaveFicticia123!');await page.getByRole('button',{name:/Iniciar sesión/}).click();await expect(page.getByRole('alert')).toContainText(/credencial|usuario|contrase|incorrect/i);await expect(page).toHaveURL(/\/login/);});
+test('CP-013 @read - Inicio de sesión válido',async({page})=>{await u.login(page);await expect(page.getByRole('heading',{name:'Resumen de la clínica'})).toBeVisible();});
+test('CP-014 @read - Sesión persiste tras recargar',async({page})=>{await u.login(page);await page.reload();await expect(page.getByRole('heading',{name:'Resumen de la clínica'})).toBeVisible();});
+test('CP-015 @read - Cerrar sesión y bloquear acceso posterior',async({page})=>{await u.login(page);await u.btn(page,'Cerrar sesión').click();await expect(page).toHaveURL(/\/login/);await page.goto('/dashboard');await expect(page).toHaveURL(/\/login/);});
+test('CP-016 @read - Sesión no compartida con contexto nuevo',async({page,browser})=>{await u.login(page);const ctx=await browser.newContext();try{const p=await ctx.newPage();await p.goto(new URL('/dashboard',page.url()).href);await expect(p).toHaveURL(/\/login/);}finally{await ctx.close();}});
