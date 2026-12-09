@@ -6,13 +6,17 @@ pipeline {
         disableConcurrentBuilds()
         skipDefaultCheckout(true)
         buildDiscarder(logRotator(numToKeepStr: '30'))
+        timeout(time: 60, unit: 'MINUTES')
     }
     parameters {
         string(name: 'QA_URL', defaultValue: 'http://localhost:4200', description: 'URL local de la aplicacion QA en el agente Windows')
         booleanParam(name: 'FULL_QA', defaultValue: false, description: 'Activar solamente si la instancia tiene base QA exclusiva y datos ficticios')
         booleanParam(name: 'RUN_AI', defaultValue: false, description: 'Ejecutar prueba real de Ollama (requiere FULL_QA)')
     }
-    environment { CI = 'true' }
+    environment {
+        CI = 'true'
+        PLAYWRIGHT_BROWSERS_PATH = 'C:\\ProgramData\\Jenkins\\playwright-browsers'
+    }
     stages {
         stage('Descargar pruebas externas') {
             steps {
@@ -22,8 +26,17 @@ pipeline {
         }
         stage('Instalar dependencias') {
             steps {
-                bat 'if exist package-lock.json (npm ci) else (npm install)'
-                bat 'npx playwright install chromium'
+                bat 'node -v'
+                bat 'npm ci'
+                bat 'npx playwright --version'
+            }
+        }
+
+        stage('Preparar navegador Chromium') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    bat 'npx playwright install --only-shell chromium'
+                }
             }
         }
         stage('Caja negra - navegador') {
