@@ -65,11 +65,23 @@ pipeline {
                 if (fileExists('test-results/junit.xml')) {
                     junit testResults: 'test-results/junit.xml'
                 }
+
                 if (fileExists('playwright-report/index.html')) {
-                    publishHTML(target: [reportDir: 'playwright-report', reportFiles: 'index.html', reportName: 'Caja negra - FisioLife', keepAll: true, alwaysLinkToLastBuild: true, allowMissing: false])
+                    publishHTML(target: [
+                        reportDir: 'playwright-report',
+                        reportFiles: 'index.html',
+                        reportName: 'Reporte QA - FisioLife',
+                        keepAll: true,
+                        alwaysLinkToLastBuild: true,
+                        allowMissing: false
+                    ])
                 }
             }
-            archiveArtifacts artifacts: 'test-results/**,playwright-report/**', allowEmptyArchive: true
+
+            archiveArtifacts(
+                artifacts: 'test-results/**,playwright-report/**',
+                allowEmptyArchive: true
+            )
         }
     }
 }
